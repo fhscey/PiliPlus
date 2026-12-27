@@ -44,6 +44,12 @@ jobs:
         shell: pwsh
         run: lib/scripts/patch.ps1 windows
 
+      - name: Set Inno Setup architecture to arm64
+        shell: pwsh
+        run: |
+          $iss = "windows/packaging/exe/inno_setup.iss"
+          (Get-Content $iss -Raw) -replace 'ArchitecturesAllowed=x64', 'ArchitecturesAllowed=arm64' -replace 'ArchitecturesInstallIn64BitMode=x64', 'ArchitecturesInstallIn64BitMode=arm64' | Set-Content $iss -NoNewline
+
       - name: Build Windows
         run: |
           fastforge package --platform windows --targets exe --flutter-build-args="dart-define-from-file=pili_release.json,no-pub" --skip-clean
