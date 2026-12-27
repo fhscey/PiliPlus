@@ -35,13 +35,10 @@ class SimpleVideoState extends State<SimpleVideo> {
     super.initState();
     // --------------------------------------------------
     // Do not show the video frame until width & height are available.
-    // Since [ValueNotifier<Rect?>] inside [VideoController] only gets updated by the render loop (i.e. it will not fire when video's width & height are not available etc.), it's important to handle this separately here.
     _subscription = widget.controller.player.stream.size.listen((value) {
       final visible = value.$1 > 0 && value.$2 > 0;
       if (_visible != visible) {
-        _visible = visible;
-        // ignore: invalid_use_of_visible_for_testing_member, invalid_use_of_protected_member
-        widget.controller.rect.notifyListeners();
+        setState(() => _visible = visible);
       }
     });
   }
@@ -62,16 +59,18 @@ class SimpleVideoState extends State<SimpleVideo> {
   Widget build(BuildContext context) {
     final ctr = widget.controller;
     return ListenableBuilder(
-      listenable: Listenable.merge([ctr.id, ctr.rect]),
+      listenable: Listenable.merge([ctr.id, ctr.size]),
       builder: (context, _) {
         final id = ctr.id.value;
-        final rect = ctr.rect.value;
-        if (id != null && rect != null && _visible) {
+        final size = ctr.size.value;
+        if (id != null && size != null && _visible) {
+          final width = size.$1.toDouble();
+          final height = size.$2.toDouble();
           return SizedBox(
             width: widget.aspectRatio == null
-                ? rect.width / _devicePixelRatio
-                : rect.height / _devicePixelRatio * widget.aspectRatio!,
-            height: rect.height / _devicePixelRatio,
+                ? width / _devicePixelRatio
+                : height / _devicePixelRatio * widget.aspectRatio!,
+            height: height / _devicePixelRatio,
             child: Texture(textureId: id, filterQuality: widget.filterQuality),
           );
         }
